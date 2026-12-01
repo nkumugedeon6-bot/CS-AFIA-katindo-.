@@ -1,0 +1,63 @@
+# ==============================================================================
+# Docker Compose: Écosystème Numérique Zéro-Papier - CS Afia Katindo
+# Déploiement souverain sur serveur local ou VPS indépendant (Article 25)
+# ==============================================================================
+version: '3.8'
+
+services:
+  # Base de données PostgreSQL locale (indépendance totale vis-à-vis du Cloud)
+  postgres:
+    image: postgres:15-alpine
+    container_name: afia_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-afia_katindo_db}
+      POSTGRES_USER: ${POSTGRES_USER:-afia_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeEnProduction123!}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U afia_admin -d afia_katindo_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Application Web & API FHIR
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: afia_web_app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-afia_admin}:${POSTGRES_PASSWORD:-ChangeMeEnProduction123!}@postgres:5432/${POSTGRES_DB:-afia_katindo_db}
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-http://localhost:54321}
+      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.fake_anon_for_local}
+    ports:
+      - "3000:3000"
+
+  # Reverse Proxy Nginx & Sécurité SSL/TLS
+  nginx:
+    image: nginx:alpine
+    container_name: afia_nginx_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+
+volumes:
+  postgres_data:
+    driver: local
