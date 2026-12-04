@@ -1,5 +1,4 @@
 Voici une charte de développement structurée comme un Livre de la Construction, inspirée des principes bibliques de sagesse, de rigueur et de solidité (comme la maison bâtie sur le roc dans Matthieu 7:24-27, ou la préparation du chantier dans Luc 14:28).
-Tu peux envoyer ce texte directement à ton développeur comme document de référence officiel pour votre projet.
 LE LIVRE DU BÂTISSEUR NUMÉRIQUE
 Charte d’excellence, de rigueur et de sagesse pour la construction de nos systèmes
 > « C'est pourquoi, quiconque entend ces paroles que je dis et les met en pratique, sera semblable à un homme prudent qui a bâti sa maison sur le roc. La pluie est tombée, les torrents sont venus, les vents ont soufflé et se sont jetés contre cette maison : elle n'est point tombée, parce qu'elle était fondée sur le roc. » — Matthieu 7:24-25
